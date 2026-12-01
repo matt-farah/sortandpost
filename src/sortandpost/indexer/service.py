@@ -243,8 +243,10 @@ class _ScopeFilter:
         except OSError:
             return None
         if exists_dir or (is_directory and not exists_file):
-            if event_type == "modified":
-                return None  # "contents changed" -- the file events cover it
+            if event_type in ("modified", "attrib"):
+                # "contents changed" / a folder's permissions or timestamps
+                # (watchdog >= 7 reports attrib apart) -- the file events cover it
+                return None
             if parts and parts[-1].casefold() in self._pruned_names:
                 return None
             return path
@@ -286,6 +288,11 @@ class _EventHandler(FileSystemEventHandler):  # type: ignore[misc]  # base is An
                 scopes.append(scope)
         if scopes:
             self._debouncer.bump(scopes)
+
+    def on_events_lost(self, event: Any) -> None:
+        """The OS queue overflowed (watchdog >= 7.1: inotify / Windows), so
+        some changes were never reported: catch up with a full pass."""
+        self._debouncer.bump(full=True)
 
 
 def run_indexer(

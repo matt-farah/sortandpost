@@ -14,3 +14,4 @@
 - [ ] Test on Linux on a real desktop (headless Lima tests done in V3 P7; checklist in
   V3Plan.md → P7 "Deferred: real Linux desktop checklist")
 - [ ] Test on NAS
+- [ ] Upgrade nicegui 3.17.1 → 4.x (Duet scan 2026-12-01): its own PR — read the 4.0 migration notes, then a full UI pass (grid, photo page, settings, wizard, composer)

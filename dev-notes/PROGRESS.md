@@ -1,6 +1,6 @@
 # sortandpost — build progress & resume notes
 
-_Last updated: 2026-11-15 (**3.0.2** = V3.1 #1–#8: PR to `main` + builds, Windows handoff below; V3.1: drag to reorder photos in a collection, a photo opened from a collection browses it, filter by collection in the library, week arrows in the post scheduling grid, dependency security bump + CI finding, drag to reorder photos in a post, time picker fix, delete returns to the photo you came from; 2026-11-07 V3.1 started: Select all + the bulk toolbar on collection pages; before that 2026-10-20 search matches file names / folders with CLIP on; before that file saved over in place keeps rating/tags/collections; before that **v3.0.0 (beta) released** — macOS, Windows, Linux; before that the new logo, cat personas, in-app updates, help page, profile picture, alt text, post queue, V3 P7 Linux AppImage, rename to sortandpost.photos, stress-test fixes S1–S10)._
+_Last updated: 2026-12-01 (dependency bump from a Duet scan: source-map-js / tar (Tailwind tool), watchdog 7, open-clip-torch 4; **3.0.2** = V3.1 #1–#8: PR to `main` + builds, Windows handoff below; V3.1: drag to reorder photos in a collection, a photo opened from a collection browses it, filter by collection in the library, week arrows in the post scheduling grid, dependency security bump + CI finding, drag to reorder photos in a post, time picker fix, delete returns to the photo you came from; 2026-11-07 V3.1 started: Select all + the bulk toolbar on collection pages; before that 2026-10-20 search matches file names / folders with CLIP on; before that file saved over in place keeps rating/tags/collections; before that **v3.0.0 (beta) released** — macOS, Windows, Linux; before that the new logo, cat personas, in-app updates, help page, profile picture, alt text, post queue, V3 P7 Linux AppImage, rename to sortandpost.photos, stress-test fixes S1–S10)._
 _Working branch: `version-3.1` (V3.1 work, off `main`). V3 shipped as 3.0.0 (beta); P8 pywebview (stretch) not started._
 
 > **▶️ Next:** 3.0.2 (V3.1 #1–#8): merge the `version-3.1` → `main` PR, build macOS + both
@@ -9,6 +9,22 @@ _Working branch: `version-3.1` (V3.1 work, off `main`). V3 shipped as 3.0.0 (bet
 > items, stacked on `version-3.1`. Still open from V3: a real packaged old → new update on each
 > OS, Linux on a real desktop (V3Plan.md → P7 checklist), a real Synology / Docker Desktop on
 > Windows, the Apple Developer ID decision, brew / winget, P8 pywebview (stretch).
+
+## 🔄 2026-12-01 — Dependency bump (Duet scan), branch `deps-2026-12`
+
+- **tools/tailwind**: lockfile only — `source-map-js` 1.2.1 → 1.3.0 (high: crafted source map
+  hangs the process) and `tar` (high, GHSA-25mm-r35j-6hgm, found by `npm audit`). Dev-only;
+  rebuilt `tailwind.css` is byte-identical.
+- **open-clip-torch 3.3.0 → 4.2.2** (floor `>=4.2`). No code change. ViT-B-32 /
+  laion2b_s34b_b79k embeddings checked old vs new on 12 sample photos + 4 prompts: min cosine
+  0.9999999, max abs diff ~8e-6, same HF cache → **no `--reembed` needed**. New transitive deps
+  (tiktoken, requests, urllib3, charset-normalizer) aren't imported on our path — PyInstaller
+  specs unchanged. torch unchanged (2.14).
+- **watchdog 6.0.0 → 7.1.1** (floor `>=7.0`). `_ScopeFilter` drops a folder's new `attrib`
+  events like its `modified` ones; `_EventHandler.on_events_lost` (watchdog 7.1: inotify /
+  Windows queue overflow) queues a full pass.
+- **nicegui 3.17.1 → 4.x** deferred to its own PR (ToDo.md).
+- User browser-checked on :8090 (CLIP search, model cache check, watcher add/remove).
 
 ## 🔄 2026-11-15 — 3.0.2: V3.1 #1–#8 PR + builds
 
