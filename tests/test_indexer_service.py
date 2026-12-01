@@ -19,6 +19,7 @@ from sortandpost.indexer.service import (
     IndexerLoopConfig,
     PendingScan,
     _Debouncer,
+    _EventHandler,
     _ScopeFilter,
     run_indexer,
     watchdog_available,
@@ -108,9 +109,19 @@ def test_scope_filter_drops_noise(tmp_path: Path) -> None:
         (str(lib / "RAW"), True, "deleted"),  # the excluded folder itself
         (str(appdata / "thumbnails" / "x.webp"), False, "created"),  # our own writes
         (str(lib / "sub"), True, "modified"),  # "folder contents changed"
+        (str(lib / "sub"), True, "attrib"),  # folder permissions / timestamps
     ]
     for raw, is_dir, kind in cases:
         assert f.scope_for(raw, is_directory=is_dir, event_type=kind) is None, raw
+
+
+def test_lost_events_queue_a_full_pass(tmp_path: Path) -> None:
+    f, _ = _filter(tmp_path)
+    clock = [0.0]
+    d = _Debouncer(1.0, time_fn=lambda: clock[0])
+    _EventHandler(d, f).on_events_lost(object())
+    clock[0] = 2.0
+    assert d.take_if_ready() == PendingScan(frozenset(), True)
 
 
 def test_scope_filter_maps_a_resolved_path_back_onto_a_symlinked_root(tmp_path: Path) -> None:

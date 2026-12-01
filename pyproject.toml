@@ -35,12 +35,12 @@ dependencies = [
     "pillow-heif>=0.16",
     "rawpy>=0.21",
     "numpy>=1.26",
-    "open-clip-torch>=2.24",
+    "open-clip-torch>=4.2",
     "torch>=2.2",
     # Listed directly (open-clip needs it anyway) so tool.uv.sources below can
     # point its Linux wheel at the CPU index too: torch and torchvision must match.
     "torchvision",
-    "watchdog>=4.0",
+    "watchdog>=7.0",
     "zstandard>=0.22",
     "Send2Trash>=1.8",
     "httpx>=0.27",
