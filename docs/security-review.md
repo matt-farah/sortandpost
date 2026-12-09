@@ -19,6 +19,7 @@ release) · **accepted** (a known, deliberate trade-off for now).
 | L1 | Low | NiceGUI `storage_secret` is the device id, which is visible in `sync/` | **fixed** (V3 P6b) |
 | L2 | Low | Docker build unpinned; no dependency audit in the quality gate | **fixed** (V3 P6a) |
 | L3 | Low | No rate limiting | **fixed** (V3 P6b, login attempts) |
+| L4 | Low | `filelock` 4.2.10 (via torch / huggingface-hub) has 30 published advisories | **accepted** — 2026-12-09 |
 
 ---
 
@@ -156,6 +157,40 @@ rate-limit login attempts. The robopost send already has an in-flight guard.
 
 **Fixed in V3 P6b**: at most 5 wrong passwords per client address in 5 minutes, then HTTP
 429 until the oldest one ages out. Each check costs a scrypt hash (~50 ms).
+
+## L4 — `filelock` advisories · accepted
+
+Added 2026-12-09. `uv.lock` pins `filelock` 4.2.10, a dependency of torch and
+huggingface-hub (the app never imports it). 30 advisories affect it, all fixed in 4.3.0
+(GHSA-386w-3w6q-9c53 in 4.2.12). Every one needs **another account on the same machine**
+that can write to the folder holding the lock, or reach the lock file there.
+
+Where locks are taken: huggingface-hub's `WeakFileLock` wraps `FileLock` (and falls back
+to `SoftFileLock` only on a filesystem without `flock`), and only inside the CLIP model
+cache: `local/models` on desktop, `/data/local/models` (`HF_HOME`) in Docker, on the
+container's own volume, owned by `PUID`, with the app running as that one user. torch
+uses filelock only for `torch.compile` / inductor / C++ extension builds, which the app
+doesn't use. Nothing takes a filelock lock under a library root or in `sync/`; the
+single-writer lock (`sync/lock.py`) is the app's own heartbeat file.
+
+- **23 advisories** are in lock types nothing here calls: `ReadWriteLock`,
+  `SoftReadWriteLock`, `AsyncReadWriteLock`, `StrictSoftFileLock` and async locks.
+- **GHSA-386w-3w6q-9c53** (Unix `FileLock`): needs another account to create the lock file
+  first in a shared sticky directory such as `/tmp`. The model cache isn't one.
+- **GHSA-gvhc-qmqx-22pq, GHSA-69rv-9gxw-r2jh, GHSA-h4mc-mqxc-5vrm** (POSIX `SoftFileLock`):
+  only if the model cache is on a filesystem without `flock` (some NFS / SMB mounts) and
+  another account can write there, or (h4mc) containers in different PID namespaces share
+  one cache. Worst case: two processes download the same model file at once.
+- **GHSA-57mc-wxv7-332q, GHSA-6hxh-7x44-pwfg, GHSA-fmp2-7mgr-gp5h** (Windows): another local
+  account can delay or block a lock in the model cache. Availability only.
+
+Several people pointing their libraries at the same photo folder can't trigger any of
+these: no filelock lock is taken there. One install already refuses a folder added twice
+(`library_roots.check_new_root`). Two separate installs writing ratings / keywords into
+the same files is an app-level concurrency question (see H3), unaffected by `filelock`.
+
+**Revisit** when torch / huggingface-hub next move, or if the model cache is ever put on a
+shared or network folder. Upgrading needs only a `uv.lock` refresh to `filelock>=4.3.0`.
 
 ## Checked and fine
 
