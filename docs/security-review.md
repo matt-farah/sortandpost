@@ -192,6 +192,9 @@ the same files is an app-level concurrency question (see H3), unaffected by `fil
 **Revisit** when torch / huggingface-hub next move, or if the model cache is ever put on a
 shared or network folder. Upgrading needs only a `uv.lock` refresh to `filelock>=4.3.0`.
 
+CI's `uv audit` step skips these 30 IDs (`--ignore` in `.github/workflows/ci.yml`); a
+local `uv audit` still lists them. Remove the ignores with the upgrade.
+
 ## Checked and fine
 
 - No secrets in the repo or git history. The robopost key is in the OS keychain / env
