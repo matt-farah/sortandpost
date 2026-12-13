@@ -25,13 +25,23 @@ def _version(text: str) -> str:
     return m.group(1)
 
 
-def test_prebuilt_css_matches_nicegui_tailwind_version() -> None:
-    """Same Tailwind release NiceGUI would have run in the browser -- after a
-    NiceGUI upgrade, bump tools/tailwind/package.json and rebuild."""
+def _parts(version: str) -> tuple[int, ...]:
+    return tuple(int(p) for p in version.split("."))
+
+
+def test_prebuilt_css_not_behind_nicegui_tailwind_version() -> None:
+    """At least the Tailwind release NiceGUI would have run in the browser, and the
+    same major version. It may be newer: the build tool can take security fixes
+    before NiceGUI's bundle does (tar via Tailwind 4.1.13 -> 4.3.5, 2026-12). After a
+    NiceGUI upgrade that bundles a newer Tailwind, bump tools/tailwind/package.json
+    and rebuild."""
     bundled = Path(nicegui.__file__).parent / "static" / "tailwindcss.min.js"
     m = re.search(r'"(4\.\d+\.\d+)"', bundled.read_text(encoding="utf-8"))
     assert m, "can't find NiceGUI's bundled Tailwind version"
-    assert _version(CSS.read_text(encoding="utf-8")) == m.group(1)
+    ours = _parts(_version(CSS.read_text(encoding="utf-8")))
+    theirs = _parts(m.group(1))
+    assert ours[0] == theirs[0], f"Tailwind major differs: {ours} vs NiceGUI's {theirs}"
+    assert ours >= theirs, f"Tailwind {ours} is older than NiceGUI's bundled {theirs}"
 
 
 def test_prebuilt_css_is_current(tmp_path: Path) -> None:

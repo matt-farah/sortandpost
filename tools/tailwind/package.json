@@ -6,7 +6,7 @@
     "build": "tailwindcss -i input.css -o ../../src/sortandpost/resources/tailwind.css --minify"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.1.13",
-    "tailwindcss": "4.1.13"
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
   }
 }

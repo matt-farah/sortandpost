@@ -25,7 +25,40 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src
-      - run: uv audit
+      # filelock 4.2.10 advisories: accepted, see docs/security-review.md L4.
+      # Drop these --ignore lines once uv.lock has filelock >= 4.3.0.
+      - run: >-
+          uv audit
+          --ignore GHSA-22wc-j8c9-7gxg
+          --ignore GHSA-386w-3w6q-9c53
+          --ignore GHSA-57mc-wxv7-332q
+          --ignore GHSA-5qxg-3g64-7g62
+          --ignore GHSA-69rv-9gxw-r2jh
+          --ignore GHSA-6hxh-7x44-pwfg
+          --ignore GHSA-6w8w-m5rc-xhvp
+          --ignore GHSA-7mx6-8qvh-pvc4
+          --ignore GHSA-8f2v-28m2-26xx
+          --ignore GHSA-8gxc-gmm5-cjc4
+          --ignore GHSA-c7vg-7rqj-fjhq
+          --ignore GHSA-cx2x-xp53-fq3w
+          --ignore GHSA-f37p-fqrx-f498
+          --ignore GHSA-f65c-c2qh-wf3m
+          --ignore GHSA-fff3-xpx8-wvvv
+          --ignore GHSA-fmp2-7mgr-gp5h
+          --ignore GHSA-gqj6-5294-r46r
+          --ignore GHSA-gvhc-qmqx-22pq
+          --ignore GHSA-h4mc-mqxc-5vrm
+          --ignore GHSA-hjx8-83j4-9x3q
+          --ignore GHSA-j77v-qg7h-37qr
+          --ignore GHSA-jcf5-mpj4-xfg8
+          --ignore GHSA-jcqr-c9r9-vgjh
+          --ignore GHSA-jw9g-h6rh-jp8v
+          --ignore GHSA-q5j8-xrw5-8mhf
+          --ignore GHSA-qg3h-xpfc-449f
+          --ignore GHSA-qhq2-c99f-cqjv
+          --ignore GHSA-v72p-9mx4-gh3c
+          --ignore GHSA-vggp-mrgc-7g8j
+          --ignore GHSA-x3f4-g3q6-f985
 
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
