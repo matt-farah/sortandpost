@@ -15,7 +15,7 @@ sortandpost.photos has a privacy by design focus that can be run completely loca
 
 sortandpost.photos believes that you should be in charge of your files. sortandpost.photos will never lock you into using our product. Most data is stored in the EXIF data of the files and can be moved to another organization software. Also sortandpost.photos never change your file structure that you already have. 
 
-![The library grid](docs/images/library.png)
+<img src="docs/library.png" alt text="image of software running" style="width:50%; height:auto;">
 
 
 ## Features
@@ -32,101 +32,59 @@ sortandpost.photos believes that you should be in charge of your files. sortandp
 - **Rate Photos** A rating page that chooses random photos for you to look through and rate quickly using your keyboard or mouse
 - **Achievements** An optional achievements feature to help motivate you to organize and sort your photos
 
-> [!WARNING]
-> **Opening sortandpost.photos to other devices needs a password.** By default it only answers on
-> this computer (`HOST=127.0.0.1`; Docker publishes on `127.0.0.1`). To use it from a phone
-> or another computer, set `SORTANDPOST_PASSWORD` (or `SORTANDPOST_PASSWORD_FILE`) and, for
-> Docker, `BIND=0.0.0.0`. On a network, plain HTTP lets others on that network read the
-> password: put it behind HTTPS (see [docs/docker.md](docs/docker.md#https)). The macOS /
-> Windows / Linux desktop app only listens on this computer. See [SECURITY.md](SECURITY.md).
 
 ## Install
 
 ### macOS app
-Download `sortandpost-<version>-arm64.dmg` (Apple Silicon) from
-[Releases](https://github.com/matt-farah/sortandpost/releases), drag **sortandpost** to
-Applications and open it. No Python or exiftool needed. It lives in the **menu bar**: the ★
-icon opens the library in your browser and lets you pause or resume indexing, start
-sortandpost.photos at login, show logs, and quit. Quitting finishes the current photo, saves the
-library to your shared folder and releases it for your other computers. If photos you
-deleted are still waiting in *Recently deleted*, Quit asks whether to move them to the
-Trash.
 
-The app isn't notarized yet, so the first time you open it, **right-click → Open**, or go to
-System Settings → Privacy & Security → *Open Anyway*. It opens at
-`http://sortandpost.localhost:8080` and only listens on this computer. To build it yourself,
-run `packaging/macos/build.sh` (see
-[docs/architecture.md → Desktop app](docs/architecture.md#desktop-app-v2-p5-sortandpostdesktop-packaging)).
+1. Download the macOS version from [Releases](https://github.com/matt-farah/sortandpost/releases)
+
+   <img src="docs/install/macosrelease.png" alt="Download dmg">
+
+2. Drag the app into your Applications folder
+
+   <img src="docs/install/macosinstall.png" alt="Drag to app folder">
+
+3. Run the application. It will start a server in your system tray and then prompt you for onboarding in your browser.
+
+   <img src="docs/install/macostrayicon.png" alt="System tray icon">
+
+4. Organize your photos and get them posted!
+
+   <img src="docs/install/macosrunning.png" alt="Image of software running" width="40%">
 
 ### Windows app
-Download `sortandpost-<version>-setup.exe` from
-[Releases](https://github.com/matt-farah/sortandpost/releases) and run it. It installs for
-your user only (no admin prompt) and lives in the system tray, like the macOS app. It isn't
-code-signed yet, so Windows SmartScreen may ask you to confirm (**More info → Run anyway**).
+1. Download `sortandpost-<version>-setup.exe` from [Releases](https://github.com/matt-farah/sortandpost/releases)
 
-#### Advanced
-To build it yourself: `pwsh packaging\windows\build.ps1`.
+    <img src="docs/install/windowsrelease.png" alt="Download exe">
+
+2. Follow the prompts to install the EXE file
+3. Run the application. It will start a server in your system tray and then prompt you for onboarding in your browser.
+
+    <img src="docs/install/windowstrayicon.png" alt="System tray icon">
+
+4. Organize your photos and get them posted!
+
+   <img src="docs/install/windowsrunning.png" alt="Image of software running" width="40%">
 
 ### Linux app (AppImage)
+1. Download the appimage from releases (x86_x64 or aarch64 - ARM)
 
-Download `sortandpost-<version>-x86_64.AppImage` (or `-aarch64` for ARM) from
-[Releases](https://github.com/matt-farah/sortandpost/releases), make it executable and run it:
+    <img src="docs/install/linuxx86release.png" alt="Download appimage x86">    
+    <img src="docs/install/linuxarmrelease.png" alt="Download appimage arm">  
+2. Make the file executable and install
+    ```bash
+    chmod +x sortandpost-*.AppImage
+    ./sortandpost-*.AppImage
+    ```
+3. The server will run in your system tray and be accessible as a website on your PC. Tray icons look different on various distros. This is a screenshot of what the site looks like running on a linux machine.
 
-```bash
-chmod +x sortandpost-*.AppImage
-./sortandpost-*.AppImage
-```
-
-No Python or exiftool to install (it uses the system `perl`, which every desktop distro has).
-Needs glibc 2.35 or newer: Ubuntu 22.04+, Debian 12+, Fedora 36+. It opens the library in your
-browser at `http://sortandpost.localhost:8080` and only listens on this computer.
-
-- **Tray icon**: shown on KDE, most other desktops, and GNOME with the *AppIndicator* extension
-  (Ubuntu ships it). Where there's no tray, the app still runs. Quit it from
-  **Settings → Overview → Quit sortandpost.photos**.
-- **FUSE**: AppImages need `fusermount` (`libfuse2` or `fuse3`). Without it, run
-  `./sortandpost-*.AppImage --appimage-extract-and-run`.
-- **API keys for posting** go in your Secret Service keyring (GNOME Keyring / KWallet). Without
-  one, set the provider's env var (e.g. `ROBOPOST_API_KEY`) before starting the app.
-- *Start at login* adds `~/.config/autostart/app.sortandpost.desktop`. If you move the
-  AppImage, turn it off and on again.
-
-To build it yourself: `packaging/linux/build.sh` (needs Docker; `--arch x86_64|aarch64`).
-
-### From source (any OS)
-
-Runs directly on your machine: native filesystem speed, GPU CLIP (Apple MPS /
-CUDA), and "Reveal in Finder / Explorer" works.
-
-```bash
-# 1. one external tool
-brew install exiftool           # macOS   (Linux: apt install libimage-exiftool-perl; Windows: winget install exiftool)
-
-# 2. install
-uv sync                         # or: pipx install .
-
-# 3. run it
-uv run python -m sortandpost                # http://localhost:8080
-```
-
-The first launch opens a short **welcome wizard**: pick a shared folder (ideally inside
-your cloud drive), your photo folders, and a few preferences. Nothing is scanned until you
-finish. On another computer, pick the same shared folder — your library, ratings, tags and
-settings carry over, and you only confirm that computer's photo folders. Machine-only files
-(working database, logs, trash) stay in `~/Library/Application Support/sortandpost`
-(`%LOCALAPPDATA%` on Windows, `~/.local/share` on Linux). The CLIP model (~600 MB) downloads
-once on first scan — do that before going offline.
-
-Setting `APP_DATA=<folder>` instead keeps the older single-folder layout
-(`<folder>/local` + `<folder>/sync`; sync only `sync/`) and skips the folder step.
-
-One-shot index (also runs continuously inside the app):
-
-```bash
-uv run python -m sortandpost.indexer --once
-```
+   <img src="docs/install/linuxrunning.png" alt="Image of software running" width="40%">
+    
 
 ### Docker (experimental — server / NAS / headless)
+
+**To be updated with new instructions and screenshots**
 
 For an always-on box that indexes 24/7 while you browse from a laptop. CLIP runs
 CPU-only in the container and bind-mount scans are slower on macOS/Windows — use
@@ -170,25 +128,15 @@ has the same button.
 
 ## Updates
 
-The desktop apps check GitHub once a day for a new release (one small file, nothing about
-you or your photos is sent) and show a banner when there is one. **Update & restart**
-downloads it, checks its signature, saves your library, installs it and reopens the app.
-Turn the check off in **Settings → Overview → Updates**, or with
-`SORTANDPOST_NO_UPDATE_CHECK=1`. Docker and source installs only get the banner: update them
-with `docker compose pull` / `git pull`.
+The desktop app will automatically check for updates and prompt you to install them. 
 
-## How it works
-
-Every photo is identified by a hash of its decoded pixels, so moves, renames, copies and
-metadata edits never lose its ratings or tags. The app runs against a local working copy of
-its SQLite database and atomically publishes a snapshot into the shared folder, which is what
-makes plain file-sync tools safe to use. The full design — constraints, sync model, indexer,
-schema — is in [docs/architecture.md](docs/architecture.md).
+Docker will have to update the image, but will notify you when a new release is published.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev
-setup and checks, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+Feel free tos submit bug reports, issues, feature requests, and pull requests. 
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup and checks, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ## Repository layout
 
@@ -202,6 +150,39 @@ setup and checks, and [SECURITY.md](SECURITY.md) to report a vulnerability priva
 | `docs/` | Architecture spec, Docker / NAS setup, security review |
 | `dev-notes/` | Planning notes, roadmaps, progress log and issue history from development |
 | `CLAUDE.md` | Instructions for Claude Code (imports `docs/architecture.md`) |
+
+## Building from source (any OS)
+
+Runs directly on your machine: native filesystem speed, GPU CLIP (Apple MPS /
+CUDA), and "Reveal in Finder / Explorer" works.
+
+```bash
+# 1. one external tool
+brew install exiftool           # macOS   (Linux: apt install libimage-exiftool-perl; Windows: winget install exiftool)
+
+# 2. install
+uv sync                         # or: pipx install .
+
+# 3. run it
+uv run python -m sortandpost                # http://localhost:8080
+```
+
+The first launch opens a short **welcome wizard**: pick a shared folder (ideally inside
+your cloud drive), your photo folders, and a few preferences. Nothing is scanned until you
+finish. On another computer, pick the same shared folder — your library, ratings, tags and
+settings carry over, and you only confirm that computer's photo folders. Machine-only files
+(working database, logs, trash) stay in `~/Library/Application Support/sortandpost`
+(`%LOCALAPPDATA%` on Windows, `~/.local/share` on Linux). The CLIP model (~600 MB) downloads
+once on first scan — do that before going offline.
+
+Setting `APP_DATA=<folder>` instead keeps the older single-folder layout
+(`<folder>/local` + `<folder>/sync`; sync only `sync/`) and skips the folder step.
+
+One-shot index (also runs continuously inside the app):
+
+```bash
+uv run python -m sortandpost.indexer --once
+```
 
 ## License
 
